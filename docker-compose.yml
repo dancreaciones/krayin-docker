@@ -11,7 +11,7 @@ services:
       dockerfile: ./Dockerfile
     image: krayin-php-apache
     ports:
-      - 80:80
+      - 8085:80
     volumes:
       - ./workspace/:/var/www/html/
 
@@ -21,8 +21,6 @@ services:
     environment:
       MYSQL_ROOT_HOST: "%"
       MYSQL_ROOT_PASSWORD: root
-    ports:
-      - 3306:3306
     volumes:
       - ./.configs/mysql-data:/var/lib/mysql/
 
@@ -33,16 +31,6 @@ services:
     command: redis-server --save 20 1 --loglevel warning
     volumes:
       - ./.configs/redis-data:/data
-
-  krayin-phpmyadmin:
-    image: phpmyadmin:latest
-    environment:
-      PMA_HOST: krayin-mysql
-      PMA_USER: root
-      PMA_PASSWORD: root
-      UPLOAD_LIMIT: 512M
-    ports:
-      - 8080:80
 
   krayin-mailhog:
       image: mailhog/mailhog

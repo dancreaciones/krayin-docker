@@ -44,7 +44,16 @@ ARG user
 WORKDIR $container_project_path
 
 # adding user
-RUN useradd -G www-data,root -u $uid -d /home/$user $user
+RUN if id "$user" >/dev/null 2>&1; then \
+        usermod -a -G www-data -u $uid $user 2>/dev/null || true; \
+    else \
+        if getent passwd $uid >/dev/null 2>&1; then \
+            useradd -G www-data -d /home/$user -m $user; \
+        else \
+            useradd -G www-data -u $uid -d /home/$user -m $user; \
+        fi || \
+        useradd -G www-data -d /home/$user -m $user; \
+    fi
 RUN mkdir -p /home/$user/.composer && \
     chown -R $user:$user /home/$user
 
